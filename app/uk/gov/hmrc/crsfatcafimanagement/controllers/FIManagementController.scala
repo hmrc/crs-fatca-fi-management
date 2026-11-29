@@ -53,8 +53,9 @@ class FIManagementController @Inject() (
     extends BackendController(controllerComponents)
     with Logging {
 
-  def createFinancialInstitution(): Action[JsValue] =
+  def createFinancialInstitution(): Action[JsValue] = {
     submitFinancialInstitutions(CREATE)
+  }
 
   def updateFinancialInstitution(): Action[JsValue] =
     submitFinancialInstitutions(UPDATE)
@@ -180,25 +181,25 @@ class FIManagementController @Inject() (
 
   private def extractFinancialInstitutionId(
     response: HttpResponse
-  ): Option[String] =
-    Try(Json.parse(response.body)).toOption
-      .flatMap {
-        json =>
-          val returnParameters =
-            json \ "ResponseDetails" \ "ReturnParameters"
+  ): Option[String] = {
+    val json = response.json
 
-          val key =
-            (returnParameters \ "Key").asOpt[String]
+    val returnParameters =
+      json \ "ResponseDetails" \ "ReturnParameters"
 
-          val value =
-            (returnParameters \ "Value").asOpt[String]
+    val key =
+      (returnParameters \ "Key").asOpt[String]
 
-          if (key.contains("FIID")) {
-            value
-          } else {
-            None
-          }
-      }
+    val value =
+      (returnParameters \ "Value").asOpt[String]
+
+    if (key.contains("FIID")) {
+      value
+    } else {
+      None
+    }
+
+  }
 
   private def convertToResult(
     httpResponse: HttpResponse

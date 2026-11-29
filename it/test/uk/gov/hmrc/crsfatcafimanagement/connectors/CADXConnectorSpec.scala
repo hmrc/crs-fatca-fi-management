@@ -34,16 +34,6 @@ import scala.concurrent.ExecutionContext.Implicits.global
 
 class CADXConnectorSpec extends SpecBase with Generators with IntegrationPatience with WireMockHelper with ScalaCheckPropertyChecks {
 
-  override def beforeAll(): Unit = {
-    super.beforeAll()
-    startWireMock()
-  }
-
-  override def afterAll(): Unit = {
-    stopWireMock()
-    super.afterAll()
-  }
-
   override lazy val app: Application = applicationBuilder()
     .configure(Configuration("microservice.services.get-financial-institutions.port" -> wireMockServer.port()))
     .configure(Configuration("microservice.services.submission.port" -> wireMockServer.port()))
