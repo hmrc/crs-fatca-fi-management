@@ -53,9 +53,8 @@ class FIManagementController @Inject() (
     extends BackendController(controllerComponents)
     with Logging {
 
-  def createFinancialInstitution(): Action[JsValue] = {
+  def createFinancialInstitution(): Action[JsValue] =
     submitFinancialInstitutions(CREATE)
-  }
 
   def updateFinancialInstitution(): Action[JsValue] =
     submitFinancialInstitutions(UPDATE)
