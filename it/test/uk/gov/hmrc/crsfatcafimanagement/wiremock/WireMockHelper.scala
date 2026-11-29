@@ -16,29 +16,46 @@
 
 package uk.gov.hmrc.crsfatcafimanagement.wiremock
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.client.{MappingBuilder, ResponseDefinitionBuilder, WireMock}
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import com.github.tomakehurst.wiremock.http.{HttpHeader, HttpHeaders, RequestMethod}
 import com.github.tomakehurst.wiremock.{client, WireMockServer}
 import WireMockHelper.{wireMockPort, MappingBuilderExt, ResponseDefinitionBuilderExt}
+import org.scalatest.{BeforeAndAfter, BeforeAndAfterAll, BeforeAndAfterEach, Suite}
 
 import java.net.ServerSocket
-import scala.jdk.CollectionConverters._
+import scala.jdk.CollectionConverters.*
 import scala.util.Using
 
-trait WireMockHelper {
+trait WireMockHelper extends BeforeAndAfterAll with BeforeAndAfterEach {
+  self: Suite =>
   val wireMockServer = new WireMockServer(wireMockConfig.port(wireMockPort))
 
-  def startWireMock(): Unit = {
+  override protected def beforeAll(): Unit = {
+    startWireMock()
+    super.beforeAll()
+  }
+
+  override protected def beforeEach(): Unit = {
+    resetWireMock()
+    super.beforeEach()
+  }
+
+  override protected def afterAll(): Unit = {
+    super.afterAll()
+    stopWireMock()
+  }
+
+  private def startWireMock(): Unit = {
     WireMock.configureFor(wireMockPort)
     wireMockServer.start()
   }
 
-  def stopWireMock(): Unit =
+  private def stopWireMock(): Unit =
     wireMockServer.stop()
 
-  def resetWireMock(): Unit =
+  private def resetWireMock(): Unit =
     wireMockServer.resetAll()
 
   def stubResponse(
