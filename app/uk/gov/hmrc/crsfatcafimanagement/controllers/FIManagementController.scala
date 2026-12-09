@@ -167,11 +167,8 @@ class FIManagementController @Inject() (
           .map(convertToResult)
     }
 
-  def viewFinancialInstitution(
-    subscriptionId: String,
-    fiId: String
-  ): Action[AnyContent] =
-    authenticator.authenticateAll.async {
+  def viewFinancialInstitution(subscriptionId: String, fiId: String): Action[AnyContent] =
+    Action.async {
       implicit request =>
         connector
           .viewFinancialInstitution(subscriptionId, fiId)
