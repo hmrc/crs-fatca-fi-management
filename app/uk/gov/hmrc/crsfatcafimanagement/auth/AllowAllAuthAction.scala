@@ -19,9 +19,9 @@ package uk.gov.hmrc.crsfatcafimanagement.auth
 import com.google.inject.{ImplementedBy, Inject}
 import play.api.http.Status.UNAUTHORIZED
 import play.api.mvc.Results.Status
-import play.api.mvc._
+import play.api.mvc.*
 import uk.gov.hmrc.auth.core.{AuthConnector, AuthorisedFunctions, NoActiveSession}
-import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.http.{HeaderCarrier, HttpExceptions}
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -38,12 +38,14 @@ class AllowAllAuthActionImpl @Inject() (
     block: Request[A] => Future[Result]
   ): Future[Result] = {
     implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequest(request)
-
     authorised() {
       block(request)
     } recover {
       case _: NoActiveSession =>
         Status(UNAUTHORIZED)
+      case e =>
+        println(e)
+        Status(500)
     }
   }
 
