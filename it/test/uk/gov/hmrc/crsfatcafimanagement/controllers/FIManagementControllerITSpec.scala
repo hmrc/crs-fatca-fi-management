@@ -26,7 +26,7 @@ import play.api.http.Status.OK
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.Json
 import play.api.libs.ws.DefaultBodyWritables.*
-import uk.gov.hmrc.crsfatcafimanagement.models.CADXRequestModels.{CreateRequestDetailsAllFields, UpdateRequestDetailsAllFields}
+import uk.gov.hmrc.crsfatcafimanagement.models.CADXRequestModels.{CreateRequestDetailsAllFields, RemoveRequestDetails, UpdateRequestDetailsAllFields}
 import uk.gov.hmrc.crsfatcafimanagement.models.TINType.CRN
 import uk.gov.hmrc.crsfatcafimanagement.models.{AddressIncAllFields, TINDetails}
 import uk.gov.hmrc.crsfatcafimanagement.util.{AuthStub, WireMockServerHandler}
@@ -52,6 +52,7 @@ class FIManagementControllerITSpec extends AnyFunSuite with GuiceOneServerPerSui
 
   lazy val createUrl: URL = URI.create(s"http://localhost:$port${routes.FIManagementController.createFinancialInstitution().url}").toURL
   lazy val updateUrl: URL = URI.create(s"http://localhost:$port${routes.FIManagementController.updateFinancialInstitution().url}").toURL
+  lazy val removeUrl: URL = URI.create(s"http://localhost:$port${routes.FIManagementController.removeFinancialInstitution().url}").toURL
 
   def listFIsUrl(subscriptionId: String): URL =
     URI.create(s"http://localhost:$port${routes.FIManagementController.listFinancialInstitutions(subscriptionId).url}").toURL
@@ -133,6 +134,39 @@ class FIManagementControllerITSpec extends AnyFunSuite with GuiceOneServerPerSui
     )
     val request = httpClient
       .put(updateUrl)
+      .withBody(Json.toJson(payload).toString)
+    val result = Await.result(request.execute[HttpResponse], 5.seconds)
+    result.status mustEqual 200
+  }
+
+  test("Delete FI") {
+
+    stubAuthentication()
+    wireMockServer.stubFor(
+      post(urlEqualTo("/dac6/dct139a/v1")).willReturn(
+        aResponse()
+          .withStatus(OK)
+          .withBody("""
+              |{
+              |  "ResponseDetails": {
+              |    "ReturnParameters": {
+              |      "Key": "notValid"
+              |    }
+              |  }
+              |}
+              |
+              |""".stripMargin)
+      )
+    )
+
+    val httpClient = app.injector.instanceOf[HttpClientV2]
+
+    given HeaderCarrier = HeaderCarrier(authorization = Option(Authorization("bearertoken")))
+      .withExtraHeaders("Content-Type" -> "application/json")
+
+    val payload = RemoveRequestDetails("123456", "FIID", Some("FIName"), Option(List(TINDetails(CRN, "12345", "UK"))), None, Option(false), None, None, None)
+    val request = httpClient
+      .post(removeUrl)
       .withBody(Json.toJson(payload).toString)
     val result = Await.result(request.execute[HttpResponse], 5.seconds)
     result.status mustEqual 200
