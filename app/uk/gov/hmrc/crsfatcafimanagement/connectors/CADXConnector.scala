@@ -17,15 +17,15 @@
 package uk.gov.hmrc.crsfatcafimanagement.connectors
 
 import play.api.libs.json.{Json, Writes}
+import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
 import uk.gov.hmrc.crsfatcafimanagement.config.AppConfig
 import uk.gov.hmrc.crsfatcafimanagement.models.CADXRequestModels.{FIDetailsRequest, FIManagement, RemoveFIDetailsRequest, RequestDetails}
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{Authorization, HeaderCarrier, HeaderNames, HttpReads, HttpResponse, StringContextOps}
-import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
 
 import java.net.URL
-import java.time.{ZoneId, ZonedDateTime}
 import java.time.format.DateTimeFormatter
+import java.time.{ZoneId, ZonedDateTime}
 import java.util.UUID
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
@@ -38,7 +38,7 @@ class CADXConnector @Inject() (
   implicit val httpReads: HttpReads[HttpResponse] =
     (_: String, _: String, response: HttpResponse) => response
 
-  def createFI[T <: RequestDetails](
+  def createOrUpdateFI[T <: RequestDetails](
     submissionDetails: FIManagement[FIDetailsRequest[T]]
   )(implicit hc: HeaderCarrier, ec: ExecutionContext, writes: Writes[FIManagement[FIDetailsRequest[T]]]): Future[HttpResponse] = {
     val serviceName = "submission"
@@ -60,16 +60,20 @@ class CADXConnector @Inject() (
       .execute[HttpResponse]
   }
 
-  def listFinancialInstitutions(subscriptionId: String)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] =
-    makeGetRequest(subscriptionId)
+  def listFinancialInstitutions(subscriptionId: String)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] = {
+    val serviceName = "get-financial-institutions"
+    makeGetRequest(url"${config.baseUrl(serviceName)}/$subscriptionId")
+  }
 
-  def viewFinancialInstitution(subscriptionId: String, fiId: String)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] =
-    makeGetRequest(s"$subscriptionId/$fiId")
+  def viewFinancialInstitution(subscriptionId: String, fiId: String)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] = {
+    val serviceName = "get-financial-institutions"
+    makeGetRequest(url"${config.baseUrl(serviceName)}/$subscriptionId/$fiId")
+  }
 
-  private def makeGetRequest(path: String)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] = {
+  private def makeGetRequest(url: URL)(implicit hc: HeaderCarrier, ec: ExecutionContext): Future[HttpResponse] = {
     val serviceName = "get-financial-institutions"
     http
-      .get(new URL(s"${config.baseUrl(serviceName)}/$path"))
+      .get(url)
       .setHeader(extraHeaders(config, serviceName): _*)
       .execute
   }

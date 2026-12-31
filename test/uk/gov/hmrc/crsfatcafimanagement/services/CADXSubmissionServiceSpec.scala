@@ -93,9 +93,9 @@ class CADXSubmissionServiceSpec extends SpecBase with BeforeAndAfterEach {
         val service = app.injector.instanceOf[CADXSubmissionService]
 
         when(
-          mockCADXConnector.createFI(is(createFiReq))(any[HeaderCarrier](),
-                                                      any[ExecutionContext](),
-                                                      any[Writes[FIManagement[FIDetailsRequest[CreateRequestDetails]]]]()
+          mockCADXConnector.createOrUpdateFI(is(createFiReq))(any[HeaderCarrier](),
+                                                              any[ExecutionContext](),
+                                                              any[Writes[FIManagement[FIDetailsRequest[CreateRequestDetails]]]]()
           )
         )
           .thenReturn(Future.successful(HttpResponse(OK, "testFIID")))
@@ -104,9 +104,9 @@ class CADXSubmissionServiceSpec extends SpecBase with BeforeAndAfterEach {
 
         whenReady(result) {
           sub =>
-            verify(mockCADXConnector, times(1)).createFI(is(createFiReq))(any[HeaderCarrier](),
-                                                                          any[ExecutionContext](),
-                                                                          any[Writes[FIManagement[FIDetailsRequest[CreateRequestDetails]]]]
+            verify(mockCADXConnector, times(1)).createOrUpdateFI(is(createFiReq))(any[HeaderCarrier](),
+                                                                                  any[ExecutionContext](),
+                                                                                  any[Writes[FIManagement[FIDetailsRequest[CreateRequestDetails]]]]
             )
             sub.status mustBe 200
             sub.body mustBe "testFIID"
@@ -133,9 +133,9 @@ class CADXSubmissionServiceSpec extends SpecBase with BeforeAndAfterEach {
         val service = app.injector.instanceOf[CADXSubmissionService]
 
         when(
-          mockCADXConnector.createFI(is(updateFiReq))(any[HeaderCarrier](),
-                                                      any[ExecutionContext](),
-                                                      any[Writes[FIManagement[FIDetailsRequest[UpdateRequestDetails]]]]
+          mockCADXConnector.createOrUpdateFI(is(updateFiReq))(any[HeaderCarrier](),
+                                                              any[ExecutionContext](),
+                                                              any[Writes[FIManagement[FIDetailsRequest[UpdateRequestDetails]]]]
           )
         )
           .thenReturn(Future.successful(HttpResponse(OK, "testFIID")))
@@ -144,9 +144,9 @@ class CADXSubmissionServiceSpec extends SpecBase with BeforeAndAfterEach {
 
         whenReady(result) {
           sub =>
-            verify(mockCADXConnector, times(1)).createFI(is(updateFiReq))(any[HeaderCarrier](),
-                                                                          any[ExecutionContext](),
-                                                                          any[Writes[FIManagement[FIDetailsRequest[UpdateRequestDetails]]]]
+            verify(mockCADXConnector, times(1)).createOrUpdateFI(is(updateFiReq))(any[HeaderCarrier](),
+                                                                                  any[ExecutionContext](),
+                                                                                  any[Writes[FIManagement[FIDetailsRequest[UpdateRequestDetails]]]]
             )
             sub.status mustBe 200
             sub.body mustBe "testFIID"
