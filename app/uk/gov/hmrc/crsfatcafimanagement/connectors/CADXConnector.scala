@@ -38,7 +38,7 @@ class CADXConnector @Inject() (
   implicit val httpReads: HttpReads[HttpResponse] =
     (_: String, _: String, response: HttpResponse) => response
 
-  def createFI[T <: RequestDetails](
+  def createOrUpdateFI[T <: RequestDetails](
     submissionDetails: FIManagement[FIDetailsRequest[T]]
   )(implicit hc: HeaderCarrier, ec: ExecutionContext, writes: Writes[FIManagement[FIDetailsRequest[T]]]): Future[HttpResponse] = {
     val serviceName = "submission"

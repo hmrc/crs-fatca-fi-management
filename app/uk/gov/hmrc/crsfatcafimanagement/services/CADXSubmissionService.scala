@@ -50,7 +50,7 @@ class CADXSubmissionService @Inject() (connector: CADXConnector) extends Logging
       RequestParameters = List.empty
     )
     val request: FIManagement[FIDetailsRequest[T]] = FIManagement(FIDetailsRequest(reqCommon, requestDetails))
-    connector.createFI(request)
+    connector.createOrUpdateFI(request)
   }
 
   def removeFI(

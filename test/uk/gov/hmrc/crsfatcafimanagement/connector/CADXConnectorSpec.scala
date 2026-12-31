@@ -62,7 +62,7 @@ class CADXConnectorSpec extends SpecBase with WireMockServerHandler with Generat
 
         forAll(arbitrary[FIDetailsRequest[CreateRequestDetails]]) {
           sub =>
-            val result = connector.createFI(FIManagement(sub))
+            val result = connector.createOrUpdateFI(FIManagement(sub))
             result.futureValue.status mustBe OK
         }
       }
@@ -76,7 +76,7 @@ class CADXConnectorSpec extends SpecBase with WireMockServerHandler with Generat
               errorCode
             )
 
-            val result = connector.createFI(FIManagement(sub))
+            val result = connector.createOrUpdateFI(FIManagement(sub))
             result.futureValue.status mustBe errorCode
         }
       }
@@ -90,7 +90,7 @@ class CADXConnectorSpec extends SpecBase with WireMockServerHandler with Generat
 
         forAll(arbitrary[FIDetailsRequest[UpdateRequestDetails]]) {
           sub =>
-            val result = connector.createFI(FIManagement(sub))
+            val result = connector.createOrUpdateFI(FIManagement(sub))
             result.futureValue.status mustBe OK
         }
       }
@@ -104,7 +104,7 @@ class CADXConnectorSpec extends SpecBase with WireMockServerHandler with Generat
               errorCode
             )
 
-            val result = connector.createFI(FIManagement(sub))
+            val result = connector.createOrUpdateFI(FIManagement(sub))
             result.futureValue.status mustBe errorCode
         }
       }

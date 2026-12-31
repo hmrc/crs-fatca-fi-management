@@ -161,7 +161,7 @@ class CADXConnectorSpec extends SpecBase with Generators with IntegrationPatienc
               responseBody = Json.prettyPrint(Json.toJson(fiDetail))
             )
 
-            val result = connector.createFI(FIManagement(FIDetailsRequest(common, request))).futureValue
+            val result = connector.createOrUpdateFI(FIManagement(FIDetailsRequest(common, request))).futureValue
             result.status mustBe OK
             Json.parse(result.body).as[FIDetail] mustBe fiDetail
         }
