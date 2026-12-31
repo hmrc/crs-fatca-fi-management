@@ -43,8 +43,6 @@ class AllowAllAuthActionImpl @Inject() (
     } recover {
       case _: NoActiveSession =>
         Status(UNAUTHORIZED)
-      case e =>
-        Status(500)
     }
   }
 
