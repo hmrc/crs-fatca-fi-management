@@ -18,19 +18,37 @@ package uk.gov.hmrc.crsfatcafimanagement.wiremock
 
 import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.client.{MappingBuilder, ResponseDefinitionBuilder, WireMock}
-import com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig
 import com.github.tomakehurst.wiremock.http.{HttpHeader, HttpHeaders, RequestMethod}
 import com.github.tomakehurst.wiremock.{client, WireMockServer}
-import WireMockHelper.{wireMockPort, MappingBuilderExt, ResponseDefinitionBuilderExt}
-import org.scalatest.{BeforeAndAfter, BeforeAndAfterAll, BeforeAndAfterEach, Suite}
+import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach, Suite}
+import uk.gov.hmrc.crsfatcafimanagement.wiremock.WireMockHelper.{MappingBuilderExt, ResponseDefinitionBuilderExt}
 
-import java.net.ServerSocket
 import scala.jdk.CollectionConverters.*
-import scala.util.Using
 
 trait WireMockHelper extends BeforeAndAfterAll with BeforeAndAfterEach {
   self: Suite =>
-  val wireMockServer = new WireMockServer(wireMockConfig.port(wireMockPort))
+  val wireMockServer = new WireMockServer(0)
+
+  lazy val wiremockPort = wireMockServer.port()
+
+  def stubResponse(
+    url: String,
+    statusCode: Int,
+    requestMethod: RequestMethod = RequestMethod.POST,
+    requestHeaders: Map[String, String] = Map.empty,
+    responseBody: String = "",
+    responseHeaders: Map[String, String] = Map.empty
+  ): Unit =
+    wireMockServer.stubFor(
+      request(requestMethod.getName, urlEqualTo(url))
+        .withRequestHeaders(requestHeaders.toSet)
+        .willReturn(
+          aResponse()
+            .withStatus(statusCode)
+            .withResponseHeaders(responseHeaders.toSet)
+            .withBody(responseBody)
+        )
+    )
 
   override protected def beforeAll(): Unit = {
     startWireMock()
@@ -47,10 +65,8 @@ trait WireMockHelper extends BeforeAndAfterAll with BeforeAndAfterEach {
     stopWireMock()
   }
 
-  private def startWireMock(): Unit = {
-    WireMock.configureFor(wireMockPort)
+  private def startWireMock(): Unit =
     wireMockServer.start()
-  }
 
   private def stopWireMock(): Unit =
     wireMockServer.stop()
@@ -58,31 +74,9 @@ trait WireMockHelper extends BeforeAndAfterAll with BeforeAndAfterEach {
   private def resetWireMock(): Unit =
     wireMockServer.resetAll()
 
-  def stubResponse(
-    url: String,
-    statusCode: Int,
-    requestMethod: RequestMethod = RequestMethod.POST,
-    requestHeaders: Map[String, String] = Map.empty,
-    responseBody: String = "",
-    responseHeaders: Map[String, String] = Map.empty
-  ): Unit =
-    stubFor(
-      request(requestMethod.getName, urlEqualTo(url))
-        .withRequestHeaders(requestHeaders.toSet)
-        .willReturn(
-          aResponse()
-            .withStatus(statusCode)
-            .withResponseHeaders(responseHeaders.toSet)
-            .withBody(responseBody)
-        )
-    )
-
 }
 
 object WireMockHelper {
-
-  val wireMockPort: Int = Using(new ServerSocket(0))(_.getLocalPort)
-    .getOrElse(throw new Exception("Failed to find random free port"))
 
   implicit class MappingBuilderExt(builder: client.MappingBuilder) {
 

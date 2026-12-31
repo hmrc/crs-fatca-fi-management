@@ -22,7 +22,7 @@ import org.apache.pekko.util.ccompat.JavaConverters.ListHasAsScala
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.must.Matchers.mustEqual
 import org.scalatest.time.SpanSugar.convertIntToGrainOfTime
-import org.scalatestplus.play.guice.{GuiceOneAppPerSuite, GuiceOneServerPerSuite}
+import org.scalatestplus.play.guice.GuiceOneServerPerSuite
 import play.api.Application
 import play.api.http.Status.OK
 import play.api.inject.guice.GuiceApplicationBuilder
@@ -31,9 +31,8 @@ import play.api.libs.ws.DefaultBodyWritables.*
 import uk.gov.hmrc.crsfatcafimanagement.models.CADXRequestModels.{CreateRequestDetailsAllFields, RemoveRequestDetails, UpdateRequestDetailsAllFields}
 import uk.gov.hmrc.crsfatcafimanagement.models.TINType.CRN
 import uk.gov.hmrc.crsfatcafimanagement.models.{AddressIncAllFields, TINDetails}
-import uk.gov.hmrc.crsfatcafimanagement.util.{AuthStub, WireMockServerHandler}
+import uk.gov.hmrc.crsfatcafimanagement.util.AuthStub
 import uk.gov.hmrc.crsfatcafimanagement.wiremock.WireMockHelper
-import uk.gov.hmrc.crsfatcafimanagement.wiremock.WireMockHelper.wireMockPort
 import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{Authorization, HeaderCarrier, HttpResponse}
@@ -45,9 +44,9 @@ import scala.concurrent.ExecutionContext.Implicits.global
 class FIManagementControllerITSpec extends AnyFunSuite with GuiceOneServerPerSuite with WireMockHelper with AuthStub {
 
   override def fakeApplication(): Application = new GuiceApplicationBuilder()
-    .configure("microservice.services.auth.port" -> wireMockPort)
-    .configure("microservice.services.submission.port" -> wireMockPort)
-    .configure("microservice.services.get-financial-institutions.port" -> wireMockPort)
+    .configure("microservice.services.auth.port" -> wiremockPort)
+    .configure("microservice.services.submission.port" -> wiremockPort)
+    .configure("microservice.services.get-financial-institutions.port" -> wiremockPort)
     .configure("auditing.enabled" -> false)
     .configure("metrics.enabled" -> false)
     .build()

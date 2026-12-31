@@ -17,16 +17,16 @@
 package uk.gov.hmrc.crsfatcafimanagement.connectors
 
 import com.github.tomakehurst.wiremock.http.RequestMethod
-import com.softwaremill.quicklens._
+import com.softwaremill.quicklens.*
 import org.scalacheck.Arbitrary.arbitrary
 import org.scalatest.concurrent.IntegrationPatience
 import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
-import play.api.http.Status._
+import play.api.http.Status.*
 import play.api.libs.json.Json
 import play.api.{Application, Configuration}
 import uk.gov.hmrc.crsfatcafimanagement.SpecBase
 import uk.gov.hmrc.crsfatcafimanagement.generators.Generators
-import uk.gov.hmrc.crsfatcafimanagement.models.CADXRequestModels.{CreateRequestDetails, FIDetailsRequest, FIManagement, RemoveFIDetailsRequest, RequestCommon}
+import uk.gov.hmrc.crsfatcafimanagement.models.CADXRequestModels.*
 import uk.gov.hmrc.crsfatcafimanagement.models.{FIDetail, ViewFIDetailsResponse}
 import uk.gov.hmrc.crsfatcafimanagement.wiremock.WireMockHelper
 
@@ -34,10 +34,13 @@ import scala.concurrent.ExecutionContext.Implicits.global
 
 class CADXConnectorSpec extends SpecBase with Generators with IntegrationPatience with WireMockHelper with ScalaCheckPropertyChecks {
 
-  override lazy val app: Application = applicationBuilder()
-    .configure(Configuration("microservice.services.get-financial-institutions.port" -> wireMockServer.port()))
-    .configure(Configuration("microservice.services.submission.port" -> wireMockServer.port()))
-    .build()
+  override lazy val app: Application = {
+    println(wiremockPort)
+    applicationBuilder()
+      .configure(Configuration("microservice.services.get-financial-institutions.port" -> wiremockPort))
+      .configure(Configuration("microservice.services.submission.port" -> wiremockPort))
+      .build()
+  }
 
   lazy val connector: CADXConnector = app.injector.instanceOf[CADXConnector]
 
