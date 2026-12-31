@@ -16,7 +16,9 @@
 
 package uk.gov.hmrc.crsfatcafimanagement.controllers
 
-import com.github.tomakehurst.wiremock.client.WireMock.{aResponse, post, urlEqualTo}
+import com.github.tomakehurst.wiremock.client.WireMock
+import com.github.tomakehurst.wiremock.client.WireMock.{aResponse, get, post, urlEqualTo}
+import org.apache.pekko.util.ccompat.JavaConverters.ListHasAsScala
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.must.Matchers.mustEqual
 import org.scalatest.time.SpanSugar.convertIntToGrainOfTime
@@ -56,6 +58,9 @@ class FIManagementControllerITSpec extends AnyFunSuite with GuiceOneServerPerSui
 
   def listFIsUrl(subscriptionId: String): URL =
     URI.create(s"http://localhost:$port${routes.FIManagementController.listFinancialInstitutions(subscriptionId).url}").toURL
+
+  def getFI(subscriptionId: String, financialInstitutionId: String): URL =
+    URI.create(s"http://localhost:$port${routes.FIManagementController.viewFinancialInstitution(subscriptionId, financialInstitutionId).url}").toURL
 
   test("Create FI") {
 
@@ -169,6 +174,58 @@ class FIManagementControllerITSpec extends AnyFunSuite with GuiceOneServerPerSui
       .post(removeUrl)
       .withBody(Json.toJson(payload).toString)
     val result = Await.result(request.execute[HttpResponse], 5.seconds)
+    result.status mustEqual 200
+  }
+
+  test("List FIs") {
+    val subscriptionId = "123456"
+    val expectedResult = Json.obj("sampleField" -> "sampleValue")
+    stubAuthentication()
+    wireMockServer.stubFor(
+      get(urlEqualTo(s"/dac6/dct139b/v1/$subscriptionId")).willReturn(
+        aResponse()
+          .withStatus(OK)
+          .withBody(expectedResult.toString)
+      )
+    )
+
+    val httpClient = app.injector.instanceOf[HttpClientV2]
+
+    given HeaderCarrier = HeaderCarrier(authorization = Option(Authorization("bearertoken")))
+      .withExtraHeaders("Content-Type" -> "application/json")
+
+    val request = httpClient
+      .get(listFIsUrl(subscriptionId))
+    val result = Await.result(request.execute[HttpResponse], 5.seconds)
+
+    println(wireMockServer.getAllServeEvents.asScala.mkString)
+
+    result.status mustEqual 200
+  }
+
+  test("Get FI") {
+    val subscriptionId         = "123456"
+    val financialInstitutionId = "654321"
+    val expectedResult         = Json.obj("sampleField" -> "sampleValue")
+    stubAuthentication()
+    wireMockServer.stubFor(
+      get(urlEqualTo(s"/dac6/dct139b/v1/$subscriptionId/$financialInstitutionId")).willReturn(
+        aResponse()
+          .withStatus(OK)
+          .withBody(expectedResult.toString)
+      )
+    )
+
+    val httpClient = app.injector.instanceOf[HttpClientV2]
+
+    given HeaderCarrier = HeaderCarrier(authorization = Option(Authorization("bearertoken")))
+      .withExtraHeaders("Content-Type" -> "application/json")
+
+    val request = httpClient
+      .get(getFI(subscriptionId, financialInstitutionId))
+    val result = Await.result(request.execute[HttpResponse], 5.seconds)
+
+    result.json mustEqual expectedResult
     result.status mustEqual 200
   }
 
