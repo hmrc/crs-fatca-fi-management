@@ -34,13 +34,11 @@ import scala.concurrent.ExecutionContext.Implicits.global
 
 class CADXConnectorSpec extends SpecBase with Generators with IntegrationPatience with WireMockHelper with ScalaCheckPropertyChecks {
 
-  override lazy val app: Application = {
-    println(wiremockPort)
+  override lazy val app: Application =
     applicationBuilder()
       .configure(Configuration("microservice.services.get-financial-institutions.port" -> wiremockPort))
       .configure(Configuration("microservice.services.submission.port" -> wiremockPort))
       .build()
-  }
 
   lazy val connector: CADXConnector = app.injector.instanceOf[CADXConnector]
 
